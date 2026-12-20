@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusLink — Student Portal</title>
+  <meta name="description" content="Find examinations, documents, study materials and student support in one place.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="portal-shell">
+    <button id="nav-overlay" class="nav-overlay" type="button" aria-label="Close navigation overlay" hidden></button>
+
+    <aside id="portal-nav" class="sidebar" aria-label="Primary navigation">
+      <button type="button" class="brand-btn" data-nav="Dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon">
+            <path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6c4 3 8 3 12 0v-6m4-2v6"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong class="brand-name">CampusLink</strong>
+          <span class="brand-sub">Student Portal</span>
+        </span>
+      </button>
+
+      <nav aria-label="Student portal" class="sidebar-nav">
+        <p class="nav-group-label">WORKSPACE</p>
+        <div id="workspace-nav-list"></div>
+
+        <p class="nav-group-label nav-group-support">SUPPORT</p>
+        <div id="support-nav-list"></div>
+      </nav>
+
+      <div class="sidebar-profile-wrap">
+        <button type="button" class="sidebar-profile-btn" data-nav="My Profile">
+          <span id="sidebar-avatar" class="avatar-circle avatar-sm">AK</span>
+          <span class="sidebar-profile-meta">
+            <strong id="sidebar-name" class="sidebar-profile-name">Arun Kumar</strong>
+            <span id="sidebar-role" class="sidebar-profile-role">Demo student</span>
+          </span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon muted-icon">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <div class="portal-content">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button id="menu-btn" type="button" class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="portal-nav">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon">
+                <path d="M3 6h18M3 12h18M3 18h18"/>
+              </svg>
+            </button>
+            <span id="header-title" class="topbar-title">Dashboard</span>
+          </div>
+
+          <div class="topbar-right">
+            <button id="search-trigger" type="button" class="search-trigger" aria-label="Search portal">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon">
+                <path d="M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/>
+              </svg>
+              <span class="search-trigger-label">Search anything...</span>
+              <kbd class="search-kbd">⌘ K</kbd>
+            </button>
+
+            <button id="notif-btn" type="button" class="notif-btn" aria-label="Notifications" data-nav="Notifications">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-4 12a2 2 0 0 1-4 0"/>
+              </svg>
+              <span id="notif-dot" class="notif-dot" aria-hidden="true"></span>
+            </button>
+
+            <button id="header-avatar" type="button" class="avatar-circle avatar-md" aria-label="My profile" data-nav="My Profile">AK</button>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-area">
+        <div id="status-banner" class="status-banner" role="status" hidden>
+          <span id="status-text"></span>
+          <button id="status-dismiss" type="button" class="btn-simple status-dismiss" aria-label="Dismiss status">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon">
+              <path d="m6 6 12 12M6 18 18 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="view-root" class="view-root"></div>
+
+        <footer id="portal-footer" class="portal-footer">
+          <span id="footer-caption">Demo workspace · Uses sample data. Changes last for this session.</span>
+          <button id="footer-signin-btn" type="button" class="btn-simple">
+            College sign-in
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon">
+              <path d="M4 12h15m-6-6 6 6-6 6"/>
+            </svg>
+          </button>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="portal-dialog" class="portal-dialog" aria-labelledby="dialog-heading">
+    <div id="dialog-content"></div>
+  </dialog>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
