@@ -24,6 +24,7 @@
     plus: 'M12 5v14M5 12h14',
     message: 'M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4a8.5 8.5 0 1 1 15.2-4.5Z',
     check: 'm5 12 4 4L19 6',
+    refresh: 'M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5',
   };
 
   const NAV_ITEMS = [
@@ -47,17 +48,18 @@
     'Help & Support': 'Find answers or send a request to the college office.',
     'Notifications': 'Stay up to date with notices from your college.',
     'Messages': 'Read and reply to private conversations.',
+    'Verification': 'Verify your registered phone number and college email ID to reset your password.',
   };
 
   const QUICK_ACCESS = [
     { view: 'Document Centre', title: 'Get documents', sub: 'Marksheets & certificates', icon: 'file', tone: 'blue' },
-    { view: 'Timetable & Exams', title: 'Exam timetable', sub: 'Schedule & hall allotment', icon: 'calendar', tone: 'orange' },
+    { view: 'Timetable & Exams', title: 'Exam timetable', sub: 'Classes & exam schedule', icon: 'calendar', tone: 'orange' },
     { view: 'Study Materials', title: 'Study materials', sub: 'Notes, PDFs & references', icon: 'book', tone: 'green' },
     { view: 'Faculty Directory', title: 'Find faculty', sub: 'Staff & office hours', icon: 'users', tone: 'violet' },
   ];
 
   const FAQS = [
-    ['Where can I find my exam seat?', 'Open Timetable & Exams, then choose Hall allotment.'],
+    ['Where can I find my exam seat?', 'Open Timetable & Exams, then choose Exam schedule. Your exam allotment will be updated 30 minutes before the exam starts.'],
     ['How do I replace a lost document?', 'Open Document Centre, choose New request, then select Replacement. Track progress in the Requests tab.'],
     ['Who can see my faculty messages?', 'Signed-in messages are visible only to the sender and recipient. Demo messages are not sent.'],
   ];
@@ -89,9 +91,9 @@
     { id: 'n1', kind: 'Notice', title: 'Hall allotment is now available', category: 'Examination Cell', body: 'Find your building, room and seat number in Timetable & Exams.', date: offsetISO(0) },
     { id: 'n2', kind: 'Notice', title: 'Semester fee reminder', category: 'Accounts Office', body: 'Review the fee breakdown and due date in Payment Details.', date: offsetISO(-1) },
     { id: 'n3', kind: 'Notice', title: 'New DBMS notes uploaded', category: 'Computer Science', body: 'Unit 4 revision notes are available under Study Materials.', date: offsetISO(-2) },
-    { id: 'r1', kind: 'Resource', title: 'DBMS Unit 4 — Revision Notes', subject: 'Database Management Systems', department: 'Computer Science', semester: '4', category: 'Lecture notes', body: 'Normalization reduces duplicate data and update anomalies. Revise the difference between 1NF, 2NF and 3NF, then practise identifying candidate keys.' },
-    { id: 'r2', kind: 'Resource', title: 'Operating Systems — Process Scheduling', subject: 'Operating Systems', department: 'Computer Science', semester: '4', category: 'PDF material', body: 'Review first-come first-served, shortest job first, and round-robin scheduling. Compare their average waiting times with a worked example.' },
-    { id: 'r3', kind: 'Resource', title: 'Computer Networks — Reading Guide', subject: 'Computer Networks', department: 'Computer Science', semester: '4', category: 'Reference book', body: 'Start with the OSI and TCP/IP models. Review how switches, routers and DNS servers work before moving on to subnetting.' },
+    { id: 'r1', kind: 'Resource', title: 'DBMS Unit 4 — Revision Notes', subject: 'Database Management Systems', department: 'Computer Science', semester: '4', type: 'Notes', category: 'Lecture notes', body: 'Normalization reduces duplicate data and update anomalies. Revise the difference between 1NF, 2NF and 3NF, then practise identifying candidate keys.' },
+    { id: 'r2', kind: 'Resource', title: 'Operating Systems — Process Scheduling', subject: 'Operating Systems', department: 'Computer Science', semester: '4', type: 'PDF', category: 'PDF material', body: 'Review first-come first-served, shortest job first, and round-robin scheduling. Compare their average waiting times with a worked example.' },
+    { id: 'r3', kind: 'Resource', title: 'Computer Networks — Reading Guide', subject: 'Computer Networks', department: 'Computer Science', semester: '4', type: 'Book', category: 'Reference book', body: 'Start with the OSI and TCP/IP models. Review how switches, routers and DNS servers work before moving on to subnetting.' },
     { id: 'f1', kind: 'Faculty', title: 'Dr. Priya Raman', subject: 'Database Management Systems', department: 'Computer Science', body: 'Associate Professor', officeHours: 'Mon, Wed · 11:00 AM–12:30 PM', outsideHours: 'Messages reviewed on weekdays', facultyAccount: 'f1' },
     { id: 'f2', kind: 'Faculty', title: 'Prof. Suresh Menon', subject: 'Operating Systems', department: 'Computer Science', body: 'Assistant Professor', officeHours: 'Tue, Thu · 2:00–3:00 PM', outsideHours: 'By appointment', facultyAccount: 'f2' },
     { id: 'c1', kind: 'Class', title: 'Database Management Systems', category: 'Monday', time: '9:00 AM – 10:00 AM', location: 'Block B · Room 204', body: 'Theory · Dr. Priya Raman' },
@@ -99,11 +101,76 @@
     { id: 'c3', kind: 'Class', title: 'Computer Networks Lab', category: 'Tuesday', time: '11:00 AM – 1:00 PM', location: 'Block C · Lab 1', body: 'Practical session' },
   ];
 
+  const SEMESTER_FEE_BREAKDOWN = [
+    { name: 'Tuition Fee', category: 'Academic', amount: 10000 },
+    { name: 'Laboratory Fee', category: 'Academic', amount: 1500 },
+    { name: 'Library Fee', category: 'Academic', amount: 1000 },
+    { name: 'Book & Study Material Fee', category: 'Academic', amount: 1200 },
+    { name: 'Examination Fee', category: 'Examination', amount: 1500 },
+    { name: 'Development & Infrastructure Fee', category: 'Campus', amount: 2000 },
+    { name: 'Computer & Internet Fee', category: 'Campus', amount: 1000 },
+    { name: 'Record Notebook & Stationery Fee', category: 'Academic', amount: 500 },
+    { name: 'Sports & Cultural Fee', category: 'Student Life', amount: 600 },
+    { name: 'Student Welfare & Association Fee', category: 'Student Life', amount: 400 },
+    { name: 'University Registration / Affiliation Fee', category: 'University', amount: 500 },
+    { name: 'Medical & Insurance Fee', category: 'Health & Safety', amount: 500 },
+    { name: 'Placement & Training Fee', category: 'Career Support', amount: 800 },
+  ];
+
+  const sumBreakdown = (items = []) => items.reduce((acc, item) => acc + (item.amount || 0), 0);
+
+  const formatBreakdownText = (items = []) =>
+    items.map((item) => `${item.name}: ₹${item.amount.toLocaleString('en-IN')}`).join('\n');
+
+  const SEMESTER_FEE_TOTAL = sumBreakdown(SEMESTER_FEE_BREAKDOWN);
+
+  const ALL_SEMESTER_FEES = [
+    { semester: 'Semester 1', status: 'Paid', amount: SEMESTER_FEE_TOTAL },
+    { semester: 'Semester 2', status: 'Paid', amount: SEMESTER_FEE_TOTAL },
+    { semester: 'Semester 3 (Current)', status: 'Pending', amount: SEMESTER_FEE_TOTAL },
+    { semester: 'Semester 4', status: 'Upcoming', amount: SEMESTER_FEE_TOTAL },
+    { semester: 'Semester 5', status: 'Upcoming', amount: SEMESTER_FEE_TOTAL },
+    { semester: 'Semester 6', status: 'Upcoming', amount: SEMESTER_FEE_TOTAL },
+  ];
+
   const RECORDS_DATA = [
     { id: 'd1', kind: 'Document', title: 'Semester 3 Marksheet', category: 'Marksheet', body: 'Sample academic record for Arun Kumar. Semester 3 result: Pass.' },
     { id: 'd2', kind: 'Document', title: 'Bonafide Certificate', category: 'Certificate', body: 'Sample certificate of enrolment for Arun Kumar.' },
-    { id: 'p1', kind: 'Payment', title: 'Semester 4 Fees', amount: 12500, status: 'Pending', body: 'Tuition ₹10,000 · Laboratory ₹1,500 · Library ₹1,000', date: offsetISO(14) },
-    { id: 'p2', kind: 'Payment', title: 'Semester 3 Fees', amount: 12500, status: 'Paid', body: 'Tuition ₹10,000 · Laboratory ₹1,500 · Library ₹1,000', date: offsetISO(-92), transaction: 'DEMO-240042' },
+    {
+      id: 'p3',
+      kind: 'Payment',
+      title: 'Semester 3 Fees (Current Semester)',
+      semester: '3',
+      amount: SEMESTER_FEE_TOTAL,
+      status: 'Pending',
+      breakdown: SEMESTER_FEE_BREAKDOWN,
+      body: `${formatBreakdownText(SEMESTER_FEE_BREAKDOWN)}\nTotal: ₹${SEMESTER_FEE_TOTAL.toLocaleString('en-IN')}`,
+      date: offsetISO(14),
+    },
+    {
+      id: 'p2',
+      kind: 'Payment',
+      title: 'Semester 2 Fees',
+      semester: '2',
+      amount: SEMESTER_FEE_TOTAL,
+      status: 'Paid',
+      breakdown: SEMESTER_FEE_BREAKDOWN,
+      body: `${formatBreakdownText(SEMESTER_FEE_BREAKDOWN)}\nTotal: ₹${SEMESTER_FEE_TOTAL.toLocaleString('en-IN')}`,
+      date: offsetISO(-182),
+      transaction: 'DEMO-240028',
+    },
+    {
+      id: 'p1',
+      kind: 'Payment',
+      title: 'Semester 1 Fees',
+      semester: '1',
+      amount: SEMESTER_FEE_TOTAL,
+      status: 'Paid',
+      breakdown: SEMESTER_FEE_BREAKDOWN,
+      body: `${formatBreakdownText(SEMESTER_FEE_BREAKDOWN)}\nTotal: ₹${SEMESTER_FEE_TOTAL.toLocaleString('en-IN')}`,
+      date: offsetISO(-365),
+      transaction: 'DEMO-240011',
+    },
     { id: 'a1', kind: 'Allotment', title: 'Database Management Systems', body: 'Use the east entrance. Carry your hall ticket and college ID.', location: 'Block B · Room 204', seat: 'B–24' },
     { id: 'g1', kind: 'Academic', title: 'Semester 3', body: 'Result: Pass · SGPA: 8.4\nStudent: Arun Kumar (24BCS042)\nCourse: B.Sc. Computer Science\nDepartment: Computer Science' },
     { id: 'g2', kind: 'Academic', title: 'Semester 2', body: 'Result: Pass · SGPA: 8.1\nStudent: Arun Kumar (24BCS042)\nCourse: B.Sc. Computer Science\nDepartment: Computer Science' },
@@ -135,6 +202,7 @@
     department: '',
     semester: '',
     subject: '',
+    materialType: '',
     mobileOpen: false,
     modal: null,
     error: '',
@@ -143,7 +211,23 @@
     requests: Array.isArray(persisted?.requests) ? persisted.requests : [...DEFAULT_REQUESTS],
     messages: Array.isArray(persisted?.messages) ? persisted.messages : [],
     seen: Array.isArray(persisted?.seen) ? persisted.seen : [],
+    examNotifPref: persisted?.examNotifPref ?? null,
+    allotmentReminderSet: Boolean(persisted?.allotmentReminderSet),
+    allotmentUpdated: Boolean(persisted?.allotmentUpdated),
+    examPopupShown: false,
+    navHistory: [{ view: 'Dashboard', tab: '' }],
+    navHistoryIndex: 0,
+    verifyPhone: '',
+    verifyEmail: '',
+    verifyOtpSent: false,
+    verifyOtpCode: '',
+    verifyOtpInput: '',
+    verifyDemoHint: '',
   };
+
+  let gestureToastTimer = null;
+
+  let allotmentTimerId = null;
 
   const savePersisted = () => {
     try {
@@ -154,10 +238,103 @@
           requests: state.requests,
           messages: state.messages,
           seen: state.seen,
+          examNotifPref: state.examNotifPref,
+          allotmentReminderSet: state.allotmentReminderSet,
+          allotmentUpdated: state.allotmentUpdated,
         })
       );
     } catch {
       // Ignore storage quota or private mode failures
+    }
+  };
+
+  const getAllotmentForExam = (exam) =>
+    RECORDS_DATA.find((r) => r.kind === 'Allotment' && r.title === exam.title);
+
+  const getExamRoomDisplay = (exam) => {
+    if (!state.allotmentUpdated) return '-';
+    const allotment = getAllotmentForExam(exam);
+    if (allotment && allotment.location) {
+      return allotment.seat ? `${allotment.location} · Seat ${allotment.seat}` : allotment.location;
+    }
+    return exam.location || '-';
+  };
+
+  const playNotificationRing = (doubleRing = true) => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const notes = doubleRing
+        ? [
+            { freq: 659.25, start: 0, dur: 0.16 },
+            { freq: 880, start: 0.14, dur: 0.2 },
+            { freq: 659.25, start: 0.42, dur: 0.16 },
+            { freq: 880, start: 0.56, dur: 0.28 },
+          ]
+        : [
+            { freq: 587.33, start: 0, dur: 0.14 },
+            { freq: 880, start: 0.12, dur: 0.24 },
+          ];
+      notes.forEach(({ freq, start, dur }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + start);
+        osc.stop(ctx.currentTime + start + dur + 0.02);
+      });
+      setTimeout(() => ctx.close().catch(() => {}), 1100);
+    } catch {
+      // Audio playback blocked or unavailable
+    }
+  };
+
+  const sendBrowserNotification = (title, body) => {
+    try {
+      if (typeof Notification === 'undefined') return;
+      if (Notification.permission === 'granted') {
+        new Notification(title, { body });
+      }
+    } catch {
+      // Browser notifications unavailable
+    }
+  };
+
+  const clearAllotmentWatcher = () => {
+    if (allotmentTimerId !== null) {
+      clearTimeout(allotmentTimerId);
+      allotmentTimerId = null;
+    }
+  };
+
+  const scheduleAllotmentWatcher = () => {
+    clearAllotmentWatcher();
+    if (!state.allotmentReminderSet) return;
+    const nextExam = getExams()[0];
+    if (!nextExam || !nextExam.date) return;
+    const examStartMs = new Date(nextExam.date).getTime();
+    const updateMs = examStartMs - 30 * 60 * 1000;
+    const delay = updateMs - Date.now();
+    // Only schedule within safe setTimeout bounds (~24.8 days)
+    if (delay > 0 && delay < 2147483000) {
+      allotmentTimerId = setTimeout(() => {
+        state.allotmentUpdated = true;
+        savePersisted();
+        render();
+        playNotificationRing(true);
+        sendBrowserNotification(
+          'Exam Allotment Updated',
+          `Your exam allotment for ${nextExam.title} is now updated.`
+        );
+        setNotice(`Allotment updated for ${nextExam.title}! Your room numbers are now shown in Exam schedule.`);
+        allotmentTimerId = null;
+      }, delay);
     }
   };
 
@@ -166,6 +343,8 @@
     sidebar: document.getElementById('portal-nav'),
     overlay: document.getElementById('nav-overlay'),
     menuBtn: document.getElementById('menu-btn'),
+    navBackBtn: document.getElementById('nav-back-btn'),
+    gestureToast: document.getElementById('gesture-toast'),
     workspaceNavList: document.getElementById('workspace-nav-list'),
     supportNavList: document.getElementById('support-nav-list'),
     sidebarAvatar: document.getElementById('sidebar-avatar'),
@@ -212,6 +391,51 @@
 
   const formatMoney = (n = 0) =>
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+
+  const normalizePhone = (value) => {
+    const digits = String(value || '').replace(/\D/g, '');
+    return digits.length >= 10 ? digits.slice(-10) : digits;
+  };
+
+  const isRegisteredContactMatch = (phone, email) => {
+    const profile = getProfile();
+    const regPhone = normalizePhone(profile.phone);
+    const regEmail = String(profile.email || '').trim().toLowerCase();
+    const inputPhone = normalizePhone(phone);
+    const inputEmail = String(email || '').trim().toLowerCase();
+    return inputPhone.length === 10 && inputPhone === regPhone && inputEmail === regEmail;
+  };
+
+  const eyeClosedSvg = () => `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="eye-svg eye-svg-closed">
+      <path d="M3 10.5c2.4 4.2 5.4 6 9 6s6.6-1.8 9-6"/>
+      <path d="m6.5 14.5-1.5 2.5"/>
+      <path d="M12 16.5v3"/>
+      <path d="m17.5 14.5 1.5 2.5"/>
+    </svg>
+  `;
+
+  const eyeOpenSvg = () => `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="eye-svg eye-svg-open">
+      <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+      <circle cx="12" cy="12" r="3.2" class="eye-iris"/>
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" class="eye-pupil"/>
+    </svg>
+  `;
+
+  const passwordToggleButtonHtml = (inputId, label) => `
+    <button
+      type="button"
+      class="password-eye-btn"
+      data-toggle-password="${esc(inputId)}"
+      aria-label="Show ${esc(label)}"
+      aria-pressed="false"
+      title="Show ${esc(label)}"
+    >
+      ${eyeClosedSvg()}
+      ${eyeOpenSvg()}
+    </button>
+  `;
 
   const getInitials = (name) =>
     String(name || 'AK')
@@ -359,6 +583,48 @@
       </div>`
       )
       .join('');
+  };
+
+  const examTableHtml = (entries) => {
+    if (!entries.length) return emptyHtml('No exams scheduled here yet.');
+    return `
+      <div class="table-wrap">
+        <table class="exam-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Code</th>
+              <th scope="col">Subject</th>
+              <th scope="col">Time</th>
+              <th scope="col">Room / Venue</th>
+              <th scope="col" class="col-action">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${entries
+              .map(
+                (x) => `
+              <tr>
+                <td>
+                  <div class="table-date">
+                    <span class="table-date-main">${esc(x.date ? formatDate(x.date, { day: '2-digit', month: 'short', year: 'numeric' }) : 'TBA')}</span>
+                    ${x.date ? `<span class="table-date-day">${esc(formatDate(x.date, { weekday: 'short' }))}</span>` : ''}
+                  </div>
+                </td>
+                <td><span class="exam-code-pill">${esc(x.subject || '—')}</span></td>
+                <td>
+                  <span class="table-subject">${esc(x.title)}</span>
+                </td>
+                <td class="table-muted">${esc(x.time || 'TBA')}</td>
+                <td class="table-muted${!state.allotmentUpdated ? ' table-dash' : ''}"${!state.allotmentUpdated ? ' aria-label="Room not allotted yet"' : ''}>${esc(getExamRoomDisplay(x))}</td>
+                <td class="col-action">${detailBtn(x)}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
   };
 
   const tabsHtml = (options) => {
@@ -637,90 +903,214 @@
     `;
   };
 
+  const feeBreakdownTableHtml = (items = [], total = 0, compact = false) => `
+    <div class="fee-table-wrap${compact ? ' is-compact' : ''}">
+      <table class="fee-table">
+        <thead>
+          <tr>
+            <th scope="col">Fee Component</th>
+            <th scope="col">Category</th>
+            <th scope="col" class="col-amount">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items
+            .map(
+              (item) => `
+            <tr>
+              <td class="fee-name">${esc(item.name)}</td>
+              <td><span class="fee-cat-pill">${esc(item.category || 'General')}</span></td>
+              <td class="col-amount fee-amt">${esc(formatMoney(item.amount || 0))}</td>
+            </tr>`
+            )
+            .join('')}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="2">Total</th>
+            <td class="col-amount fee-total">${esc(formatMoney(total))}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  `;
+
+  const overallSemestersTableHtml = () => {
+    const overallTotal = ALL_SEMESTER_FEES.reduce((acc, s) => acc + s.amount, 0);
+    const paidTotal = ALL_SEMESTER_FEES.filter((s) => s.status === 'Paid').reduce((acc, s) => acc + s.amount, 0);
+    const pendingTotal = ALL_SEMESTER_FEES.filter((s) => s.status === 'Pending').reduce((acc, s) => acc + s.amount, 0);
+    const upcomingTotal = ALL_SEMESTER_FEES.filter((s) => s.status === 'Upcoming').reduce((acc, s) => acc + s.amount, 0);
+
+    return `
+      <div class="fee-table-wrap fee-overall-wrap">
+        <table class="fee-table">
+          <thead>
+            <tr>
+              <th scope="col">Semester</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="col-amount">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ALL_SEMESTER_FEES.map((s) => {
+              const isPaid = s.status === 'Paid';
+              const isUpcoming = s.status === 'Upcoming';
+              return `
+                <tr>
+                  <td class="fee-name">${esc(s.semester)}</td>
+                  <td><span class="badge${isPaid ? ' badge-paid' : isUpcoming ? ' badge-neutral' : ''}">${esc(s.status)}</span></td>
+                  <td class="col-amount fee-amt">${esc(formatMoney(s.amount))}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="2">Overall Fee (All 6 Semesters)</th>
+              <td class="col-amount fee-total">${esc(formatMoney(overallTotal))}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="fee-overall-summary">
+        <span><strong>Paid (Sem 1–2):</strong> ${esc(formatMoney(paidTotal))}</span>
+        <span><strong>Pending Current Sem (Sem 3):</strong> ${esc(formatMoney(pendingTotal))}</span>
+        <span><strong>Upcoming (Sem 4–6):</strong> ${esc(formatMoney(upcomingTotal))}</span>
+      </div>
+    `;
+  };
+
   const renderPaymentDetails = () => {
     const payments = RECORDS_DATA.filter((x) => x.kind === 'Payment');
     const sumByStatus = (status) =>
       payments.filter((x) => x.status === status).reduce((acc, x) => acc + (x.amount || 0), 0);
+    const overallTotal = ALL_SEMESTER_FEES.reduce((acc, s) => acc + s.amount, 0);
 
     return `
-      <div class="kpi-grid">
+      <div class="kpi-grid kpi-grid-3">
         <div class="card kpi-card">
-          <p class="kpi-label">Pending fees</p>
+          <p class="kpi-label">Pending current sem (3rd semester) fee</p>
           <p class="kpi-value">${esc(formatMoney(sumByStatus('Pending')))}</p>
         </div>
         <div class="card kpi-card">
-          <p class="kpi-label">Total paid</p>
+          <p class="kpi-label">Total paid (previous semesters)</p>
           <p class="kpi-value">${esc(formatMoney(sumByStatus('Paid')))}</p>
+        </div>
+        <div class="card kpi-card">
+          <p class="kpi-label">Overall fee (all 6 semesters)</p>
+          <p class="kpi-value">${esc(formatMoney(overallTotal))}</p>
         </div>
       </div>
       ${panelHtml({
         title: 'Fee breakdown & history',
         iconName: 'wallet',
         bodyHtml: payments.length
-          ? payments
-              .map((x) =>
-                rowHtml({
-                  title: x.title,
-                  sub: esc(`${formatMoney(x.amount || 0)} · ${x.status || 'Status not set'}`),
-                  iconName: 'wallet',
-                  tone: 'green',
-                  actionHtml: `${detailBtn(x)}${x.status === 'Paid' ? downloadBtn(x) : ''}`,
-                })
-              )
-              .join('')
+          ? `<div class="fee-history-list">${payments
+              .map((x) => {
+                const isPaid = x.status === 'Paid';
+                const isCurrent = x.status === 'Pending';
+                const dateLabel = x.date
+                  ? `${isPaid ? 'Paid on' : 'Due by'} ${formatDate(x.date, { day: 'numeric', month: 'short', year: 'numeric' })}`
+                  : '';
+                const items = Array.isArray(x.breakdown) ? x.breakdown : [];
+                return `
+                  <div class="fee-history-card">
+                    <div class="fee-history-head">
+                      <div class="fee-history-title-group">
+                        ${tileIcon('wallet', isPaid ? 'green' : 'orange')}
+                        <div class="row-body">
+                          <p class="row-title">${esc(x.title)}</p>
+                          <p class="row-sub">${esc([dateLabel, x.transaction ? `Txn: ${x.transaction}` : ''].filter(Boolean).join(' · '))}</p>
+                        </div>
+                      </div>
+                      <div class="fee-history-meta">
+                        <span class="fee-history-total">${esc(formatMoney(x.amount || 0))}</span>
+                        ${badgeHtml(x.status || 'Status not set', isPaid)}
+                        <div class="row-actions">
+                          ${detailBtn(x)}
+                          ${isPaid ? downloadBtn(x) : ''}
+                        </div>
+                      </div>
+                    </div>
+                    ${
+                      items.length
+                        ? `<details class="fee-breakdown-details"${isCurrent ? ' open' : ''}>
+                            <summary class="fee-breakdown-summary">
+                              <span>Included fees (${items.length} items)</span>
+                              <span class="fee-summary-hint">Show / hide breakdown</span>
+                            </summary>
+                            ${feeBreakdownTableHtml(items, x.amount || 0)}
+                          </details>`
+                        : ''
+                    }
+                  </div>
+                `;
+              })
+              .join('')}</div>`
           : emptyHtml('No payment entries yet.'),
       })}
+      <div class="stack-top">
+        ${panelHtml({
+          title: 'Overall fee summary (all 6 semesters)',
+          iconName: 'cap',
+          bodyHtml: overallSemestersTableHtml(),
+        })}
+      </div>
     `;
   };
 
   const renderTimetableExams = () => {
-    const tabs = tabsHtml(['Exam schedule', 'Semester timetable', 'Hall allotment']);
-    if (state.tab === 'Hall allotment') {
-      const allotments = RECORDS_DATA.filter((x) => x.kind === 'Allotment');
-      return `${tabs}${panelHtml({
-        title: 'Your seats',
-        iconName: 'pin',
-        bodyHtml: allotments.length
-          ? allotments
-              .map((x) =>
-                rowHtml({
-                  title: x.title,
-                  sub: esc(`${x.location || 'Room pending'} · Seat ${x.seat || 'pending'}`),
-                  iconName: 'pin',
-                  tone: 'orange',
-                  actionHtml: detailBtn(x),
-                })
-              )
-              .join('')
-          : emptyHtml('No seats assigned to your account yet.'),
-      })}`;
+    const tabs = tabsHtml(['Semester timetable', 'Exam schedule']);
+
+    if (state.tab === 'Exam schedule') {
+      return `
+        ${tabs}
+        ${panelHtml({
+          title: 'Examination schedule',
+          iconName: 'calendar',
+          bodyHtml: examTableHtml(getExams()),
+        })}
+        <div class="allotment-notice${state.allotmentUpdated ? ' is-updated' : ''}" role="note" aria-live="polite">
+          <p class="allotment-notice-text">
+            ${icon(state.allotmentUpdated ? 'check' : 'bell', 18, 'allotment-notice-icon')}
+            <span>${
+              state.allotmentUpdated
+                ? 'Your exam allotment has been updated. Your room numbers are now shown above.'
+                : 'Your exam allotment will be updated 30 minutes before the exam starts.'
+            }</span>
+          </p>
+          ${
+            state.allotmentUpdated
+              ? ''
+              : `<button
+                  type="button"
+                  class="btn-reminder${state.allotmentReminderSet ? ' is-active' : ''}"
+                  data-action="toggle-allotment-reminder"
+                  aria-pressed="${state.allotmentReminderSet ? 'true' : 'false'}"
+                >
+                  ${icon(state.allotmentReminderSet ? 'check' : 'bell', 16)}
+                  <span>${state.allotmentReminderSet ? 'Reminder Set' : 'Set Reminder'}</span>
+                </button>`
+          }
+        </div>
+      `;
     }
 
-    if (state.tab === 'Semester timetable') {
-      const classes = CAMPUS_DATA.filter((x) => x.kind === 'Class');
-      return `${tabs}${panelHtml({
-        title: 'Weekly classes',
-        iconName: 'calendar',
-        bodyHtml: classes.length
-          ? classes
-              .map((x) =>
-                rowHtml({
-                  title: x.title,
-                  sub: esc([x.category, x.time, x.location].filter(Boolean).join(' · ')),
-                  iconName: 'clock',
-                  actionHtml: detailBtn(x),
-                })
-              )
-              .join('')
-          : emptyHtml('No classes published yet.'),
-      })}`;
-    }
-
+    const classes = CAMPUS_DATA.filter((x) => x.kind === 'Class');
     return `${tabs}${panelHtml({
-      title: 'Examination schedule',
+      title: 'Weekly classes',
       iconName: 'calendar',
-      actionHtml: linkBtn('Exam notices', 'Notifications'),
-      bodyHtml: examListHtml(getExams()),
+      bodyHtml: classes.length
+        ? classes
+            .map((x) =>
+              rowHtml({
+                title: x.title,
+                sub: esc([x.category, x.time, x.location].filter(Boolean).join(' · ')),
+                iconName: 'clock',
+                actionHtml: detailBtn(x),
+              })
+            )
+            .join('')
+        : emptyHtml('No classes published yet.'),
     })}`;
   };
 
@@ -730,7 +1120,8 @@
         matchesQuery(x) &&
         (!state.department || x.department === state.department) &&
         (!state.semester || x.semester === state.semester) &&
-        (!state.subject || x.subject === state.subject)
+        (!state.subject || x.subject === state.subject) &&
+        (!state.materialType || x.type === state.materialType)
     );
     return panelHtml({
       title: 'Resource library',
@@ -742,7 +1133,7 @@
                 title: x.title,
                 iconName: 'book',
                 tone: 'green',
-                sub: esc(`${x.subject || 'General'} · ${x.category || 'Resource'}`),
+                sub: esc([x.subject || 'General', x.type, x.category || 'Resource'].filter(Boolean).join(' · ')),
                 actionHtml: `${detailBtn(x)}${downloadBtn(x)}`,
               })
             )
@@ -754,6 +1145,17 @@
   const renderStudyMaterials = () => {
     const resources = getResources();
     return `
+      <div class="filter-reset-row">
+        <button
+          type="button"
+          class="btn-refresh"
+          data-action="reset-materials-filters"
+          aria-label="Refresh and reset all filters"
+          title="Refresh and reset all filters"
+        >
+          ${icon('refresh', 18, 'refresh-icon')}
+        </button>
+      </div>
       <div class="card filter-bar filter-bar-materials">
         <label class="field-label">Search
           <input type="search" class="field" data-filter="query" value="${esc(state.query)}" placeholder="Search materials">
@@ -761,6 +1163,7 @@
         ${selectHtml('Department', 'department', state.department, resources.map((x) => x.department))}
         ${selectHtml('Semester', 'semester', state.semester, resources.map((x) => x.semester))}
         ${selectHtml('Subject', 'subject', state.subject, resources.map((x) => x.subject))}
+        ${selectHtml('Type', 'materialType', state.materialType, ['Book', 'PDF', 'Notes'])}
       </div>
       <div id="filter-results">${renderStudyMaterialsResults()}</div>
     `;
@@ -897,6 +1300,112 @@
     `;
   };
 
+  const renderVerification = () => {
+    const profile = getProfile();
+    const contactMatched = isRegisteredContactMatch(state.verifyPhone, state.verifyEmail);
+    const otpMatched =
+      state.verifyOtpSent &&
+      state.verifyOtpCode &&
+      String(state.verifyOtpInput || '').trim() === state.verifyOtpCode;
+
+    const showContactError =
+      !contactMatched &&
+      normalizePhone(state.verifyPhone).length >= 10 &&
+      String(state.verifyEmail || '').includes('@');
+
+    const showOtpError =
+      state.verifyOtpSent &&
+      String(state.verifyOtpInput || '').trim().length === 6 &&
+      !otpMatched;
+
+    return `
+      <div class="verify-wrap">
+        ${panelHtml({
+          title: 'Account Verification',
+          iconName: 'user',
+          bodyHtml: `
+            <div class="verify-body">
+              <p class="verify-hint">
+                Registered demo contact: <strong>${esc(profile.phone)}</strong> · <strong>${esc(profile.email)}</strong>
+              </p>
+
+              <label class="field-label">Phone number
+                <input
+                  id="verify-phone-input"
+                  type="tel"
+                  class="field"
+                  autocomplete="tel"
+                  placeholder="Enter registered phone number"
+                  value="${esc(state.verifyPhone)}"
+                >
+              </label>
+
+              <label class="field-label">College email ID
+                <input
+                  id="verify-email-input"
+                  type="email"
+                  class="field"
+                  autocomplete="email"
+                  placeholder="Enter registered college email ID"
+                  value="${esc(state.verifyEmail)}"
+                >
+              </label>
+
+              <p id="verify-contact-error" class="verify-error" role="alert"${showContactError ? '' : ' hidden'}>
+                Phone number and college email ID do not match our registered record.
+              </p>
+
+              <button
+                id="get-otp-btn"
+                type="button"
+                class="btn-verify-sky${contactMatched ? ' is-ready' : ''}"
+                data-action="send-verify-otp"
+                ${contactMatched ? '' : 'disabled'}
+              >
+                ${icon('message', 17)}
+                <span>${state.verifyOtpSent ? 'Resend OTP' : 'Get OTP'}</span>
+              </button>
+
+              <div id="verify-otp-section" class="verify-otp-section"${state.verifyOtpSent ? '' : ' hidden'}>
+                <div class="verify-otp-sent-banner" role="status">
+                  ${icon('check', 16)}
+                  <span>OTP sent to <strong id="verify-otp-phone">${esc(state.verifyPhone || profile.phone)}</strong>${state.verifyDemoHint ? ` · Demo OTP: <strong id="verify-demo-code">${esc(state.verifyDemoHint)}</strong>` : ''}</span>
+                </div>
+
+                <label class="field-label">Enter OTP
+                  <input
+                    id="verify-otp-input"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    class="field verify-otp-input"
+                    placeholder="Enter 6-digit OTP"
+                    value="${esc(state.verifyOtpInput)}"
+                  >
+                </label>
+
+                <p id="verify-otp-error" class="verify-error" role="alert"${showOtpError ? '' : ' hidden'}>
+                  Incorrect OTP. Please enter the 6-digit code sent to your phone.
+                </p>
+
+                <button
+                  id="verify-otp-enter-btn"
+                  type="button"
+                  class="btn-verify-sky${otpMatched ? ' is-ready' : ''}"
+                  data-action="confirm-verify-otp"
+                  ${otpMatched ? '' : 'disabled'}
+                >
+                  ${icon('check', 17)}
+                  <span>Enter</span>
+                </button>
+              </div>
+            </div>
+          `,
+        })}
+      </div>
+    `;
+  };
+
   const renderCurrentView = () => {
     if (state.view === 'Dashboard') return renderDashboard();
     let body = '';
@@ -910,6 +1419,7 @@
       case 'Notifications': body = renderNotifications(); break;
       case 'Messages': body = renderMessages(); break;
       case 'Help & Support': body = renderHelpSupport(); break;
+      case 'Verification': body = renderVerification(); break;
       default: body = '';
     }
     return `${renderPageHeader(state.view)}${body}`;
@@ -929,6 +1439,11 @@
     els.sidebarRole.textContent = isDemo() ? 'Demo student' : profile.role || 'Student';
     els.headerTitle.textContent = state.view;
     els.headerAvatar.textContent = init;
+    if (els.navBackBtn) {
+      const showBack = state.view !== 'Dashboard' && state.navHistoryIndex > 0;
+      els.navBackBtn.hidden = !showBack;
+      els.navBackBtn.disabled = !showBack;
+    }
 
     els.notifBtn.setAttribute('aria-label', `Notifications, ${unseen} unread`);
     els.notifDot.hidden = unseen === 0;
@@ -960,7 +1475,9 @@
     const needle = String(q || '').trim().toLowerCase();
     const navMatches = NAV_ITEMS.filter(([label]) => label.toLowerCase().includes(needle));
     const entryMatches = needle
-      ? [...CAMPUS_DATA, ...RECORDS_DATA].filter((x) => matchesQuery(x, needle)).slice(0, 8)
+      ? [...CAMPUS_DATA, ...RECORDS_DATA]
+          .filter((x) => (state.allotmentUpdated || x.kind !== 'Allotment') && matchesQuery(x, needle))
+          .slice(0, 8)
       : [];
 
     if (!navMatches.length && !entryMatches.length) {
@@ -1006,8 +1523,12 @@
         e.subject,
         e.date ? formatDate(e.date) : null,
         e.time,
-        e.location,
-        e.seat ? `Seat ${e.seat}` : null,
+        e.kind === 'Exam'
+          ? `Room / Venue: ${getExamRoomDisplay(e)}`
+          : e.kind === 'Allotment' && !state.allotmentUpdated
+            ? 'Room / Venue: -'
+            : e.location,
+        e.seat && (e.kind !== 'Allotment' || state.allotmentUpdated) ? `Seat ${e.seat}` : null,
         e.officeHours,
         e.outsideHours,
         e.transaction ? `Transaction: ${e.transaction}` : null,
@@ -1016,7 +1537,11 @@
       const attachments = Array.isArray(e.attachments) ? e.attachments.filter((a) => a && a.file) : [];
       bodyHtml = `
         <div class="dialog-detail">
-          <p class="dialog-detail-body">${esc(e.body)}</p>
+          ${
+            e.kind === 'Payment' && Array.isArray(e.breakdown) && e.breakdown.length
+              ? feeBreakdownTableHtml(e.breakdown, e.amount || sumBreakdown(e.breakdown), true)
+              : `<p class="dialog-detail-body">${esc(e.body)}</p>`
+          }
           ${e.status ? `<div>${badgeHtml(e.status, e.status === 'Paid')}</div>` : ''}
           ${meta.map((m) => `<p>${esc(m)}</p>`).join('')}
           ${
@@ -1029,7 +1554,7 @@
                 </div>`
               : ''
           }
-          ${e.kind === 'Notice' && e.id === 'n1' ? `<div>${linkBtn('View hall allotment', 'Timetable & Exams', 'Hall allotment')}</div>` : ''}
+          ${e.kind === 'Notice' && e.id === 'n1' ? `<div>${linkBtn('View exam schedule', 'Timetable & Exams', 'Exam schedule')}</div>` : ''}
           ${e.kind === 'Document' || e.kind === 'Academic' || (e.kind === 'Payment' && e.status === 'Paid') || e.kind === 'Resource'
             ? `<div><button type="button" class="btn-primary" data-download-id="${esc(e.id)}" data-download-kind="${esc(e.kind)}">${icon('download', 17)}Download copy</button></div>`
             : ''}
@@ -1046,7 +1571,30 @@
             <input name="password" type="password" required autocomplete="current-password" placeholder="Enter any password for demo" class="field">
           </label>
           ${state.error ? `<p role="alert" class="dialog-error">${esc(state.error)}</p>` : ''}
-          <button type="submit" class="btn-primary dialog-submit">Sign in</button>
+          <div class="login-modal-actions">
+            <button type="submit" class="btn-primary dialog-submit">Sign in</button>
+            <button type="button" class="btn-forgot-link" data-action="open-verification">Forgot password?</button>
+          </div>
+        </form>
+      `;
+    } else if (modal.type === 'reset-password') {
+      bodyHtml = `
+        <form id="dialog-form" class="dialog-form">
+          <p class="dialog-hint">Identity verified! Create a new password below (demo session only).</p>
+          <label class="field-label">New password
+            <div class="password-field-wrap">
+              <input id="new-password-input" name="newPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Enter new password" class="field password-input">
+              ${passwordToggleButtonHtml('new-password-input', 'new password')}
+            </div>
+          </label>
+          <label class="field-label">Confirm password
+            <div class="password-field-wrap">
+              <input id="confirm-password-input" name="confirmPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Re-enter new password" class="field password-input">
+              ${passwordToggleButtonHtml('confirm-password-input', 'confirm password')}
+            </div>
+          </label>
+          <p id="reset-password-error" class="dialog-error" role="alert"${state.error ? '' : ' hidden'}>${esc(state.error)}</p>
+          <button type="submit" class="btn-primary dialog-submit btn-verify-sky is-ready">Update password</button>
         </form>
       `;
     } else if (modal.type === 'request') {
@@ -1078,35 +1626,49 @@
       bodyHtml = `
         <form id="dialog-form" class="dialog-form">
           <p class="dialog-hint">Demo only. Saved locally in your browser — attached files are stored by filename.</p>
-          <label class="field-label">What do you want to change?
-            <select id="change-target-select" name="changeTarget" class="field">
-              <option value="Parent phone number & Address">Parent phone number &amp; Address</option>
-              <option value="Parent phone number">Parent phone number</option>
-              <option value="Address">Address</option>
-            </select>
+          <input type="hidden" name="changeTarget" value="Address">
+          <div class="field-label">What do you want to change?
+            <div class="field field-readonly">Address</div>
+          </div>
+          <div id="address-proof-instruction" class="address-proof-hint">
+            <p class="address-proof-hint-title">Upload any <strong>one</strong> of the following documents (photo image only):</p>
+            <ul class="address-proof-hint-list">
+              <li>Aadhaar Card</li>
+              <li>Gas Bill</li>
+            </ul>
+          </div>
+          <label class="field-label" id="new-details-label">New address details
+            <textarea id="new-details-input" name="newDetails" rows="2" required maxlength="600" class="field field-textarea-sm" placeholder="Enter your updated residential address"></textarea>
           </label>
-          <label class="field-label">New phone number / address details
-            <textarea name="newDetails" rows="2" required maxlength="600" class="field field-textarea-sm" placeholder="Enter the updated parent phone number and/or residential address"></textarea>
-          </label>
-          <label class="field-label" id="phone-proof-label">Proof of changing parent's phone number <span class="req-tag" id="phone-proof-req">(Required)</span>
-            <input id="phone-proof-input" name="phoneProof" type="file" accept=".pdf,image/*" required class="field file-field" data-file-label="phone-proof-name">
-            <span id="phone-proof-name" class="file-meta">PDF, JPG, or PNG accepted</span>
-          </label>
-          <label class="field-label" id="address-proof-label">Proof of address <span class="req-tag" id="address-proof-req">(Required)</span>
-            <input id="address-proof-input" name="addressProof" type="file" accept=".pdf,image/*" required class="field file-field" data-file-label="address-proof-name">
-            <span id="address-proof-name" class="file-meta">Utility bill, Aadhaar, or rental agreement (PDF/image)</span>
-          </label>
-          <label class="field-label">Photo attachment <span class="req-tag">(Required)</span>
+          <label class="field-label" id="photo-attachment-label"><span id="photo-attachment-title">Proof photo (Aadhaar Card or Gas Bill)</span> <span class="req-tag">(Required)</span>
             <input id="photo-attachment-input" name="photoAttachment" type="file" accept="image/*" required class="field file-field" data-file-label="photo-attachment-name">
-            <span id="photo-attachment-name" class="file-meta">Upload a clear JPG or PNG photo</span>
+            <span id="photo-attachment-name" class="file-meta">Upload one clear photo image (JPG or PNG only) of your Aadhaar Card or Gas Bill</span>
             <img id="photo-attachment-preview" class="photo-preview" alt="Selected photo preview" hidden>
           </label>
           <label class="field-label">Reason for the change
-            <textarea name="reason" rows="3" required maxlength="2000" class="field field-textarea" placeholder="Explain why the parent's phone number or address needs to be updated"></textarea>
+            <textarea id="reason-input" name="reason" rows="3" required maxlength="2000" class="field field-textarea" placeholder="Explain why your address needs to be updated"></textarea>
           </label>
           ${state.error ? `<p role="alert" class="dialog-error">${esc(state.error)}</p>` : ''}
           <button type="submit" class="btn-primary dialog-submit">Submit request</button>
         </form>
+      `;
+    } else if (modal.type === 'exam-popup') {
+      bodyHtml = `
+        <div class="exam-popup-body">
+          <div class="exam-popup-icon" aria-hidden="true">${icon('bell', 28)}</div>
+          <p class="exam-popup-message">Your exam starts on <strong>12/2/2027</strong>. Set notification, be prepared!</p>
+          <p class="exam-popup-sub">Choose whether you would like to receive alerts and reminders before your exams begin.</p>
+          <div class="exam-popup-actions">
+            <button type="button" class="btn-exam-allow" data-action="exam-notif-allow">
+              ${icon('bell', 17)}
+              Allow Notification
+            </button>
+            <button type="button" class="btn-exam-deny" data-action="exam-notif-deny">
+              ${icon('x', 17)}
+              Not Allow
+            </button>
+          </div>
+        </div>
       `;
     } else if (modal.type === 'message') {
       bodyHtml = `
@@ -1148,13 +1710,59 @@
     renderShell();
   };
 
-  const navigate = (nextView, initialTab = '') => {
+  const showGestureToast = (label) => {
+    if (!els.gestureToast) return;
+    els.gestureToast.textContent = label;
+    els.gestureToast.hidden = false;
+    els.gestureToast.classList.add('is-visible');
+    if (gestureToastTimer) clearTimeout(gestureToastTimer);
+    gestureToastTimer = setTimeout(() => {
+      els.gestureToast.classList.remove('is-visible');
+      gestureToastTimer = setTimeout(() => {
+        if (!els.gestureToast.classList.contains('is-visible')) {
+          els.gestureToast.hidden = true;
+        }
+      }, 200);
+    }, 650);
+  };
+
+  const pushHistory = (view, tab = '') => {
+    const current = state.navHistory[state.navHistoryIndex];
+    if (current && current.view === view && current.tab === tab) return;
+    state.navHistory = state.navHistory.slice(0, state.navHistoryIndex + 1);
+    state.navHistory.push({ view, tab });
+    state.navHistoryIndex = state.navHistory.length - 1;
+  };
+
+  const goBack = (fromGesture = false) => {
+    if (state.navHistoryIndex <= 0) return false;
+    state.navHistoryIndex -= 1;
+    const target = state.navHistory[state.navHistoryIndex];
+    navigate(target.view, target.tab, true);
+    if (fromGesture) showGestureToast('← Back');
+    return true;
+  };
+
+  const goForward = (fromGesture = false) => {
+    if (state.navHistoryIndex >= state.navHistory.length - 1) return false;
+    state.navHistoryIndex += 1;
+    const target = state.navHistory[state.navHistoryIndex];
+    navigate(target.view, target.tab, true);
+    if (fromGesture) showGestureToast('Forward →');
+    return true;
+  };
+
+  const navigate = (nextView, initialTab = '', fromHistory = false) => {
+    if (!fromHistory) {
+      pushHistory(nextView, initialTab);
+    }
     state.view = nextView;
     state.tab = initialTab;
     state.query = '';
     state.department = '';
     state.semester = '';
     state.subject = '';
+    state.materialType = '';
     state.mobileOpen = false;
     state.modal = null;
     state.error = '';
@@ -1167,10 +1775,18 @@
     renderDialog();
     render();
     window.scrollTo({ top: 0, behavior: 'auto' });
-    requestAnimationFrame(() => {
-      const heading = document.getElementById('page-heading');
-      heading?.focus();
-    });
+    if (nextView === 'Timetable & Exams' && !state.examPopupShown) {
+      state.examPopupShown = true;
+      openModal({
+        type: 'exam-popup',
+        title: 'Exam Notice',
+      });
+    } else {
+      requestAnimationFrame(() => {
+        const heading = document.getElementById('page-heading');
+        heading?.focus();
+      });
+    }
   };
 
   const openModal = (modal) => {
@@ -1197,7 +1813,9 @@
 
     const tabTarget = event.target.closest('[data-set-tab]');
     if (tabTarget) {
-      state.tab = tabTarget.dataset.setTab || '';
+      const nextTab = tabTarget.dataset.setTab || '';
+      state.tab = nextTab;
+      pushHistory(state.view, nextTab);
       render();
       return;
     }
@@ -1250,17 +1868,181 @@
       return;
     }
 
+    const eyeToggle = event.target.closest('[data-toggle-password]');
+    if (eyeToggle) {
+      const input = document.getElementById(eyeToggle.dataset.togglePassword);
+      if (input) {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        eyeToggle.classList.toggle('is-visible', show);
+        eyeToggle.setAttribute('aria-pressed', String(show));
+        const label = input.id === 'confirm-password-input' ? 'confirm password' : 'new password';
+        const nextText = show ? `Hide ${label}` : `Show ${label}`;
+        eyeToggle.setAttribute('aria-label', nextText);
+        eyeToggle.setAttribute('title', nextText);
+        eyeToggle.classList.remove('is-blinking');
+        void eyeToggle.offsetWidth;
+        eyeToggle.classList.add('is-blinking');
+        input.focus({ preventScroll: true });
+      }
+      return;
+    }
+
     const actionTarget = event.target.closest('[data-action]');
-    if (actionTarget && actionTarget.dataset.action === 'logout') {
-      state.session = null;
-      savePersisted();
-      navigate('Dashboard');
-      setNotice('Signed out. You are viewing the demo.');
+    if (actionTarget) {
+      const action = actionTarget.dataset.action;
+      if (action === 'logout') {
+        state.session = null;
+        savePersisted();
+        navigate('Dashboard');
+        setNotice('Signed out. You are viewing the demo.');
+      } else if (action === 'open-verification') {
+        state.verifyPhone = '';
+        state.verifyEmail = '';
+        state.verifyOtpSent = false;
+        state.verifyOtpCode = '';
+        state.verifyOtpInput = '';
+        state.verifyDemoHint = '';
+        navigate('Verification');
+      } else if (action === 'send-verify-otp') {
+        if (!isRegisteredContactMatch(state.verifyPhone, state.verifyEmail)) return;
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        state.verifyOtpSent = true;
+        state.verifyOtpCode = otp;
+        state.verifyOtpInput = '';
+        state.verifyDemoHint = otp;
+        playNotificationRing(false);
+        sendBrowserNotification(
+          'CampusLink Verification OTP',
+          `Your OTP is ${otp}. Enter it on the Verification page.`
+        );
+        render();
+        setNotice(`OTP sent to ${state.verifyPhone || getProfile().phone} (Demo OTP: ${otp}).`);
+        requestAnimationFrame(() => {
+          document.getElementById('verify-otp-input')?.focus();
+        });
+      } else if (action === 'confirm-verify-otp') {
+        if (
+          state.verifyOtpSent &&
+          state.verifyOtpCode &&
+          String(state.verifyOtpInput || '').trim() === state.verifyOtpCode
+        ) {
+          openModal({
+            type: 'reset-password',
+            title: 'Reset Password',
+          });
+        }
+      } else if (action === 'exam-notif-allow') {
+        state.examNotifPref = 'allowed';
+        savePersisted();
+        playNotificationRing(false);
+        const finalizeAllow = (permStatus) => {
+          closeModal();
+          if (permStatus === 'denied') {
+            setNotice('Notifications enabled inside CampusLink (browser notifications are blocked in browser settings).');
+          } else {
+            sendBrowserNotification('CampusLink Exam Alert', 'Notifications are set! Your exam starts on 12/2/2027. Be prepared.');
+            setNotice('Notification allowed! You will be alerted before your exam starts on 12/2/2027.');
+          }
+        };
+        if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+          Promise.resolve(Notification.requestPermission())
+            .then((perm) => finalizeAllow(perm))
+            .catch(() => finalizeAllow('granted'));
+        } else {
+          finalizeAllow(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
+        }
+      } else if (action === 'exam-notif-deny') {
+        state.examNotifPref = 'denied';
+        savePersisted();
+        closeModal();
+        setNotice('Notifications not allowed. You can still use Set Reminder in Exam schedule anytime.');
+      } else if (action === 'toggle-allotment-reminder') {
+        const nextState = !state.allotmentReminderSet;
+        state.allotmentReminderSet = nextState;
+        savePersisted();
+        if (nextState) {
+          playNotificationRing(true);
+          scheduleAllotmentWatcher();
+          render();
+          const finalizeReminder = () => {
+            sendBrowserNotification(
+              'CampusLink — Allotment Reminder Set',
+              'We will ring and notify you when your exam allotment is updated 30 minutes before the exam starts.'
+            );
+            setNotice('Reminder set! You will hear a ring and receive a notification when your exam allotment is updated (30 minutes before the exam starts).');
+          };
+          if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+            Promise.resolve(Notification.requestPermission())
+              .then(finalizeReminder)
+              .catch(finalizeReminder);
+          } else {
+            finalizeReminder();
+          }
+        } else {
+          clearAllotmentWatcher();
+          render();
+          setNotice('Exam allotment reminder turned off.');
+        }
+      } else if (action === 'reset-materials-filters') {
+        state.query = '';
+        state.department = '';
+        state.semester = '';
+        state.subject = '';
+        state.materialType = '';
+        render();
+        const refreshBtn = els.viewRoot.querySelector('.btn-refresh');
+        if (refreshBtn) {
+          refreshBtn.classList.add('is-spinning');
+          refreshBtn.addEventListener('animationend', () => refreshBtn.classList.remove('is-spinning'), { once: true });
+        }
+      }
     }
   });
 
   document.addEventListener('input', (event) => {
     const target = event.target;
+
+    if (target.id === 'verify-phone-input' || target.id === 'verify-email-input') {
+      if (target.id === 'verify-phone-input') state.verifyPhone = target.value;
+      if (target.id === 'verify-email-input') state.verifyEmail = target.value;
+      const matched = isRegisteredContactMatch(state.verifyPhone, state.verifyEmail);
+      const getOtpBtn = document.getElementById('get-otp-btn');
+      const contactErr = document.getElementById('verify-contact-error');
+      if (getOtpBtn) {
+        getOtpBtn.disabled = !matched;
+        getOtpBtn.classList.toggle('is-ready', matched);
+      }
+      if (contactErr) {
+        const showErr =
+          !matched &&
+          normalizePhone(state.verifyPhone).length >= 10 &&
+          String(state.verifyEmail || '').includes('@');
+        contactErr.hidden = !showErr;
+      }
+      return;
+    }
+
+    if (target.id === 'verify-otp-input') {
+      const digitsOnly = target.value.replace(/\D/g, '').slice(0, 6);
+      if (target.value !== digitsOnly) target.value = digitsOnly;
+      state.verifyOtpInput = digitsOnly;
+      const otpMatched =
+        state.verifyOtpSent &&
+        state.verifyOtpCode &&
+        digitsOnly === state.verifyOtpCode;
+      const enterBtn = document.getElementById('verify-otp-enter-btn');
+      const otpErr = document.getElementById('verify-otp-error');
+      if (enterBtn) {
+        enterBtn.disabled = !otpMatched;
+        enterBtn.classList.toggle('is-ready', otpMatched);
+      }
+      if (otpErr) {
+        otpErr.hidden = !(digitsOnly.length === 6 && !otpMatched);
+      }
+      return;
+    }
+
     if (target.id === 'modal-search-input') {
       state.query = target.value;
       const resultsEl = document.getElementById('modal-search-results');
@@ -1281,23 +2063,6 @@
 
   document.addEventListener('change', (event) => {
     const target = event.target;
-
-    if (target.id === 'change-target-select') {
-      const value = target.value;
-      const needPhone = value === 'Parent phone number & Address' || value === 'Parent phone number';
-      const needAddress = value === 'Parent phone number & Address' || value === 'Address';
-
-      const phoneInput = document.getElementById('phone-proof-input');
-      const phoneReq = document.getElementById('phone-proof-req');
-      const addressInput = document.getElementById('address-proof-input');
-      const addressReq = document.getElementById('address-proof-req');
-
-      if (phoneInput) phoneInput.required = needPhone;
-      if (phoneReq) phoneReq.textContent = needPhone ? '(Required)' : '(Optional)';
-      if (addressInput) addressInput.required = needAddress;
-      if (addressReq) addressReq.textContent = needAddress ? '(Required)' : '(Optional)';
-      return;
-    }
 
     if (target.type === 'file' && target.dataset?.fileLabel) {
       const file = target.files && target.files[0];
@@ -1348,6 +2113,38 @@
     const title = String(formData.get('title') || '').trim();
     const body = String(formData.get('body') || '').trim();
 
+    if (modal.type === 'reset-password') {
+      const newPassword = String(formData.get('newPassword') || '');
+      const confirmPassword = String(formData.get('confirmPassword') || '');
+      const errEl = document.getElementById('reset-password-error');
+      if (newPassword.length < 6) {
+        state.error = 'Password must be at least 6 characters long.';
+        if (errEl) {
+          errEl.textContent = state.error;
+          errEl.hidden = false;
+        }
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        state.error = 'New password and confirm password do not match.';
+        if (errEl) {
+          errEl.textContent = state.error;
+          errEl.hidden = false;
+        }
+        return;
+      }
+      state.verifyPhone = '';
+      state.verifyEmail = '';
+      state.verifyOtpSent = false;
+      state.verifyOtpCode = '';
+      state.verifyOtpInput = '';
+      state.verifyDemoHint = '';
+      closeModal();
+      navigate('Dashboard');
+      setNotice('Password updated successfully (demo session). You can now sign in with your new password.');
+      return;
+    }
+
     if (modal.type === 'login') {
       const email = String(formData.get('email') || '').trim();
       const nameFromEmail = email
@@ -1385,26 +2182,19 @@
     }
 
     if (modal.type === 'detail-change') {
-      const changeTarget = String(formData.get('changeTarget') || 'Parent phone number & Address');
       const newDetails = String(formData.get('newDetails') || '').trim();
       const reason = String(formData.get('reason') || '').trim();
-
-      const phoneFile = formData.get('phoneProof');
-      const addressFile = formData.get('addressProof');
       const photoFile = formData.get('photoAttachment');
-
       const fileName = (f) => (f && typeof f === 'object' && f.name ? f.name : '');
 
       const attachments = [
-        { label: "Parent phone change proof", file: fileName(phoneFile) },
-        { label: 'Address proof', file: fileName(addressFile) },
-        { label: 'Photo attachment', file: fileName(photoFile) },
+        { label: 'Address proof photo (Aadhaar Card / Gas Bill)', file: fileName(photoFile) },
       ].filter((a) => a.file);
 
       state.requests.unshift({
         id: `CHG-${Date.now().toString().slice(-4)}`,
         kind: 'Profile change',
-        title: `Update ${changeTarget}`,
+        title: 'Update Address',
         body: `Requested details:\n${newDetails}\n\nReason for change:\n${reason}`,
         attachments,
         status: 'Submitted',
@@ -1437,6 +2227,150 @@
   els.menuBtn.addEventListener('click', () => {
     state.mobileOpen = !state.mobileOpen;
     renderShell();
+  });
+
+  if (els.navBackBtn) {
+    els.navBackBtn.addEventListener('click', () => {
+      goBack(false);
+    });
+  }
+
+  // Gesture navigation: swipe left->right = undo (back), right->left = redo (forward)
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+  let touchEligible = false;
+
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      if (els.dialog.open || state.mobileOpen || event.touches.length !== 1) {
+        touchEligible = false;
+        return;
+      }
+      const target = event.target;
+      if (
+        target.closest &&
+        target.closest('input, textarea, select, .table-wrap, .fee-table-wrap, .view-tabs')
+      ) {
+        touchEligible = false;
+        return;
+      }
+      const touch = event.touches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+      touchStartTime = Date.now();
+      touchEligible = true;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchend',
+    (event) => {
+      if (!touchEligible || event.changedTouches.length !== 1) return;
+      touchEligible = false;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+      const dt = Date.now() - touchStartTime;
+      if (dt > 650 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+      if (dx > 0) {
+        goBack(true);
+      } else {
+        goForward(true);
+      }
+    },
+    { passive: true }
+  );
+
+  // Desktop trackpad two-finger horizontal swipe navigation (with cooldown)
+  let wheelAccumX = 0;
+  let wheelResetTimer = null;
+  let wheelCooldownUntil = 0;
+
+  document.addEventListener(
+    'wheel',
+    (event) => {
+      if (els.dialog.open || state.mobileOpen) return;
+      if (Date.now() < wheelCooldownUntil) return;
+      const target = event.target;
+      if (
+        target.closest &&
+        target.closest('input, textarea, select, .table-wrap, .fee-table-wrap, .view-tabs')
+      ) {
+        return;
+      }
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.4 || Math.abs(event.deltaX) < 4) {
+        return;
+      }
+      wheelAccumX += event.deltaX;
+      if (wheelResetTimer) clearTimeout(wheelResetTimer);
+      wheelResetTimer = setTimeout(() => {
+        wheelAccumX = 0;
+      }, 260);
+
+      if (Math.abs(wheelAccumX) >= 90) {
+        const swipeDir = wheelAccumX;
+        wheelAccumX = 0;
+        wheelCooldownUntil = Date.now() + 550;
+        if (swipeDir < 0) {
+          goBack(true);
+        } else {
+          goForward(true);
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  // Desktop mouse drag swipe on blank areas (avoids interfering with text selection or buttons)
+  let mouseStartX = 0;
+  let mouseStartY = 0;
+  let mouseStartTime = 0;
+  let mouseEligible = false;
+
+  document.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) {
+      mouseEligible = false;
+      return;
+    }
+    if (els.dialog.open || state.mobileOpen) {
+      mouseEligible = false;
+      return;
+    }
+    const target = event.target;
+    if (
+      target.closest &&
+      target.closest(
+        'button, a, input, textarea, select, label, summary, p, h1, h2, h3, td, th, dt, dd, span, strong, li, .table-wrap, .fee-table-wrap, .view-tabs'
+      )
+    ) {
+      mouseEligible = false;
+      return;
+    }
+    mouseStartX = event.clientX;
+    mouseStartY = event.clientY;
+    mouseStartTime = Date.now();
+    mouseEligible = true;
+  });
+
+  document.addEventListener('pointerup', (event) => {
+    if (!mouseEligible || event.pointerType !== 'mouse') return;
+    mouseEligible = false;
+    const selection = window.getSelection ? window.getSelection().toString() : '';
+    if (selection) return;
+    const dx = event.clientX - mouseStartX;
+    const dy = event.clientY - mouseStartY;
+    const dt = Date.now() - mouseStartTime;
+    if (dt > 700 || Math.abs(dx) < 100 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    if (dx > 0) {
+      goBack(true);
+    } else {
+      goForward(true);
+    }
   });
 
   els.overlay.addEventListener('click', () => {
@@ -1479,5 +2413,8 @@
   });
 
   // Initial Render
+  if (state.allotmentReminderSet) {
+    scheduleAllotmentWatcher();
+  }
   render();
 })();
