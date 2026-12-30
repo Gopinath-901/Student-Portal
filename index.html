@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CampusLink — Student Portal</title>
   <meta name="description" content="Find examinations, documents, study materials and student support in one place.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -61,6 +61,11 @@
                 <path d="M3 6h18M3 12h18M3 18h18"/>
               </svg>
             </button>
+            <button id="nav-back-btn" type="button" class="icon-btn nav-back-btn" aria-label="Go back one step" title="Go back one step" hidden disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon">
+                <path d="M19 12H5m7-7-7 7 7 7"/>
+              </svg>
+            </button>
             <span id="header-title" class="topbar-title">Dashboard</span>
           </div>
 
@@ -113,6 +118,8 @@
   <dialog id="portal-dialog" class="portal-dialog" aria-labelledby="dialog-heading">
     <div id="dialog-content"></div>
   </dialog>
+
+  <div id="gesture-toast" class="gesture-toast" aria-live="polite" hidden></div>
 
   <script src="js/app.js" defer></script>
 </body>
